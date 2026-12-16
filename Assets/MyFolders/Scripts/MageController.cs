@@ -29,7 +29,7 @@ public class MageController : MonoBehaviour {
 
     private CharacterController controller;
     private Vector3 velocity;
-    private bool isPaused = false;
+    private bool isMenuOpen = false;
     private int startupFrames = 0;
     private Texture2D invisibleCursorTex;
 
@@ -69,13 +69,26 @@ public class MageController : MonoBehaviour {
                 gameView.Focus();
             }
         }
-        LockCursor();
+        if (!isMenuOpen) LockCursor();
     }
 #endif
 
     void OnApplicationFocus(bool hasFocus)
     {
-        if (hasFocus && !isPaused)
+        if (hasFocus && !isMenuOpen)
+        {
+            LockCursor();
+        }
+    }
+
+    public void SetMenuCursorMode(bool menuOpen)
+    {
+        isMenuOpen = menuOpen;
+        if (isMenuOpen)
+        {
+            UnlockCursor();
+        }
+        else
         {
             LockCursor();
         }
@@ -100,28 +113,22 @@ public class MageController : MonoBehaviour {
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (!isMenuOpen)
         {
-            isPaused = true;
-            Time.timeScale = 1f;
-            UnlockCursor();
+            if (Cursor.visible || Cursor.lockState != CursorLockMode.Locked)
+            {
+                LockCursor();
+            }
 
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#endif
-            return;
+            HandleTacticalFocus();
+            HandleCameraAndZoom();
+            HandleMovement();
         }
-
-        if (isPaused) return;
-
-        if (Cursor.visible || Cursor.lockState != CursorLockMode.Locked)
+        else
         {
-            LockCursor();
+            // Gdy menu jest otwarte, grawitacja i fizyka postaci dalej dzialaja w tle
+            ApplyGravityOnly();
         }
-
-        HandleTacticalFocus();
-        HandleCameraAndZoom();
-        HandleMovement();
     }
 
     void HandleTacticalFocus()
@@ -184,6 +191,16 @@ public class MageController : MonoBehaviour {
         Vector3 move = transform.right * x + transform.forward * z;
         controller.Move(move * moveSpeed * Time.deltaTime);
 
+        velocity.y += gravity * Time.deltaTime;
+        controller.Move(velocity * Time.deltaTime);
+    }
+
+    void ApplyGravityOnly()
+    {
+        if (controller.isGrounded && velocity.y < 0)
+        {
+            velocity.y = -2f;
+        }
         velocity.y += gravity * Time.deltaTime;
         controller.Move(velocity * Time.deltaTime);
     }
