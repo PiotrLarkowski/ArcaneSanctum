@@ -30,6 +30,7 @@ public class MageController : MonoBehaviour {
     private CharacterController controller;
     private Vector3 velocity;
     private bool isMenuOpen = false;
+    private bool isDrawingRune = false;
     private int startupFrames = 0;
     private Texture2D invisibleCursorTex;
 
@@ -69,13 +70,13 @@ public class MageController : MonoBehaviour {
                 gameView.Focus();
             }
         }
-        if (!isMenuOpen) LockCursor();
+        if (!isMenuOpen && !isDrawingRune) LockCursor();
     }
 #endif
 
     void OnApplicationFocus(bool hasFocus)
     {
-        if (hasFocus && !isMenuOpen)
+        if (hasFocus && !isMenuOpen && !isDrawingRune)
         {
             LockCursor();
         }
@@ -88,7 +89,21 @@ public class MageController : MonoBehaviour {
         {
             UnlockCursor();
         }
-        else
+        else if (!isDrawingRune)
+        {
+            LockCursor();
+        }
+    }
+
+    public void SetRuneDrawingMode(bool drawing)
+    {
+        isDrawingRune = drawing;
+        if (isDrawingRune)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = false;
+        }
+        else if (!isMenuOpen)
         {
             LockCursor();
         }
@@ -115,18 +130,19 @@ public class MageController : MonoBehaviour {
     {
         if (!isMenuOpen)
         {
-            if (Cursor.visible || Cursor.lockState != CursorLockMode.Locked)
+            if (!isDrawingRune && (Cursor.visible || Cursor.lockState != CursorLockMode.Locked))
             {
                 LockCursor();
             }
 
-            HandleTacticalFocus();
-            HandleCameraAndZoom();
+            if (!isDrawingRune)
+            {
+                HandleCameraAndZoom();
+            }
             HandleMovement();
         }
         else
         {
-            // Gdy menu jest otwarte, grawitacja i fizyka postaci dalej dzialaja w tle
             ApplyGravityOnly();
         }
     }

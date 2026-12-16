@@ -4,15 +4,13 @@ using UnityEngine;
 [RequireComponent(typeof(MageStats))]
 [RequireComponent(typeof(SpellBook))]
 public class MovementSpells : MonoBehaviour {
-    [Header("Zaklecie Q: Blink (Teleport w przod)")]
-    public KeyCode blinkKey = KeyCode.Q;
-    public string blinkSpellId = "Blink";
+    [Header("Zaklecie Q (Romb Lewy)")]
+    public KeyCode spellKeyQ = KeyCode.Q;
     public float baseBlinkDistance = 8f;
     public Transform cameraTransform;
 
-    [Header("Zaklecie E: Platforma (Magiczna Winda)")]
-    public KeyCode elevatorKey = KeyCode.E;
-    public string elevatorSpellId = "Platforma";
+    [Header("Zaklecie E (Romb Prawy)")]
+    public KeyCode spellKeyE = KeyCode.E;
     public GameObject elevatorPlatformPrefab;
     public float baseElevatorSpeed = 2.5f;
     public float baseElevatorDuration = 8f;
@@ -30,14 +28,45 @@ public class MovementSpells : MonoBehaviour {
 
     void Update()
     {
-        if (Input.GetKeyDown(blinkKey))
+        if (Cursor.lockState != CursorLockMode.Locked) return;
+
+        if (Input.GetKeyDown(spellKeyQ) && spellBook != null)
+        {
+            CastSpellByData(spellBook.GetEquippedSpellQ());
+        }
+
+        if (Input.GetKeyDown(spellKeyE) && spellBook != null)
+        {
+            CastSpellByData(spellBook.GetEquippedSpellE());
+        }
+    }
+
+    public void CastSpellByData(SpellData data)
+    {
+        if (data == null) return;
+
+        if (data.IsOnCooldown)
+        {
+            Debug.Log($"[COOLDOWN] Zaklecie '{data.spellName}' odnawia sie jeszcze przez {data.currentCooldown:F1}s.");
+            return;
+        }
+
+        if (data.spellName == "Blink")
         {
             CastBlink();
         }
-
-        if (Input.GetKeyDown(elevatorKey))
+        else if (data.spellName == "Platforma" || data.spellName == "Magiczna Winda")
         {
             CastElevator();
+        }
+        else
+        {
+            float cost = data.GetEffectiveFocusCost();
+            if (!stats.TrySpendFocus(cost)) return;
+
+            data.TriggerCooldown();
+            Debug.Log($"[ROMB] Rzucono '{data.spellName}' (Poz. {data.currentLevel}) | Cooldown: {data.cooldownDuration:F1}s");
+            spellBook.AdvanceSpellProgress(data);
         }
     }
 
@@ -49,11 +78,14 @@ public class MovementSpells : MonoBehaviour {
 
         if (spellBook != null)
         {
-            data = spellBook.GetSpellByName(blinkSpellId);
-            if (data == null) data = spellBook.GetEquippedSpellQ();
-
+            data = spellBook.GetSpellByName("Blink");
             if (data != null)
             {
+                if (data.IsOnCooldown)
+                {
+                    Debug.Log($"[COOLDOWN] 'Blink' odnawia sie jeszcze przez {data.currentCooldown:F1}s.");
+                    return false;
+                }
                 cost = data.GetEffectiveFocusCost();
                 spellLevel = data.currentLevel;
             }
@@ -78,10 +110,11 @@ public class MovementSpells : MonoBehaviour {
 
         if (spellBook != null && data != null)
         {
+            data.TriggerCooldown();
             spellBook.AdvanceSpellProgress(data);
         }
 
-        Debug.Log($"[Blink Poz. {spellLevel}] Teleportowano o {safeDistance:F1}m. Skupienie: {stats.currentFocus:F1}");
+        Debug.Log($"[Blink Poz. {spellLevel}] Teleportowano o {safeDistance:F1}m. Cooldown: {data.cooldownDuration:F1}s");
         return true;
     }
 
@@ -93,11 +126,16 @@ public class MovementSpells : MonoBehaviour {
 
         if (spellBook != null)
         {
-            data = spellBook.GetSpellByName(elevatorSpellId);
-            if (data == null) data = spellBook.GetEquippedSpellE();
+            data = spellBook.GetSpellByName("Platforma");
+            if (data == null) data = spellBook.GetSpellByName("Magiczna Winda");
 
             if (data != null)
             {
+                if (data.IsOnCooldown)
+                {
+                    Debug.Log($"[COOLDOWN] 'Platforma' odnawia sie jeszcze przez {data.currentCooldown:F1}s.");
+                    return false;
+                }
                 cost = data.GetEffectiveFocusCost();
                 spellLevel = data.currentLevel;
             }
@@ -116,10 +154,11 @@ public class MovementSpells : MonoBehaviour {
 
         if (spellBook != null && data != null)
         {
+            data.TriggerCooldown();
             spellBook.AdvanceSpellProgress(data);
         }
 
-        Debug.Log($"[Platforma Poz. {spellLevel}] Przywolano platforme na {finalDuration:F0}s. Skupienie: {stats.currentFocus:F1}");
+        Debug.Log($"[Platforma Poz. {spellLevel}] Przywolano platforme na {finalDuration:F0}s. Cooldown: {data.cooldownDuration:F1}s");
         return true;
     }
 }

@@ -43,8 +43,6 @@ public class SpellCaster : MonoBehaviour {
 
         if (Input.GetMouseButtonDown(0))
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
             CastQueuedCombo();
         }
     }
@@ -94,23 +92,28 @@ public class SpellCaster : MonoBehaviour {
 
         if (matchedSpell != null)
         {
+            if (matchedSpell.IsOnCooldown)
+            {
+                Debug.Log($"[COOLDOWN] Zaklecie '{matchedSpell.spellName}' odnawia sie jeszcze przez {matchedSpell.currentCooldown:F1}s.");
+                return;
+            }
+
             if (matchedSpell.spellName == "Blink" && movementSpells != null)
             {
-                movementSpells.CastBlink();
-                queuedElements.Clear();
+                if (movementSpells.CastBlink()) queuedElements.Clear();
                 return;
             }
             if ((matchedSpell.spellName == "Platforma" || matchedSpell.spellName == "Magiczna Winda") && movementSpells != null)
             {
-                movementSpells.CastElevator();
-                queuedElements.Clear();
+                if (movementSpells.CastElevator()) queuedElements.Clear();
                 return;
             }
 
             float spellCost = matchedSpell.GetEffectiveFocusCost();
             if (!mageStats.TrySpendFocus(spellCost)) return;
 
-            Debug.Log($"[LPM - ZAKLECIE] Rzucono '{matchedSpell.spellName}' (Poz. {matchedSpell.currentLevel}) | Koszt: {spellCost:F1}");
+            matchedSpell.TriggerCooldown();
+            Debug.Log($"[LPM - ZAKLECIE] Rzucono '{matchedSpell.spellName}' (Poz. {matchedSpell.currentLevel}) | Cooldown: {matchedSpell.cooldownDuration:F1}s");
             spellBook.AdvanceSpellProgress(matchedSpell);
             queuedElements.Clear();
             return;

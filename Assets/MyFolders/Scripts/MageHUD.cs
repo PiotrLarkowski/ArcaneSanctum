@@ -24,10 +24,12 @@ public class MageHUD : MonoBehaviour {
     private Image diamondQBgImg;
     private Image diamondQFillImg;
     private Text diamondQLevelTxt;
+    private Text diamondQCooldownTxt;
 
     private Image diamondEBgImg;
     private Image diamondEFillImg;
     private Text diamondELevelTxt;
+    private Text diamondECooldownTxt;
 
     private Sprite whiteSprite;
     private Sprite circleSprite;
@@ -193,7 +195,8 @@ public class MageHUD : MonoBehaviour {
             defaultFont,
             out diamondQBgImg,
             out diamondQFillImg,
-            out diamondQLevelTxt
+            out diamondQLevelTxt,
+            out diamondQCooldownTxt
         );
 
         CreateDiamondSpellSlot(
@@ -205,7 +208,8 @@ public class MageHUD : MonoBehaviour {
             defaultFont,
             out diamondEBgImg,
             out diamondEFillImg,
-            out diamondELevelTxt
+            out diamondELevelTxt,
+            out diamondECooldownTxt
         );
     }
 
@@ -218,7 +222,8 @@ public class MageHUD : MonoBehaviour {
         Font font,
         out Image bgImg,
         out Image fillImg,
-        out Text levelTxt)
+        out Text levelTxt,
+        out Text cooldownTxt)
     {
         GameObject root = CreateUIElement(name, parent, new Vector2(size, size), anchoredPos);
         root.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
@@ -235,10 +240,10 @@ public class MageHUD : MonoBehaviour {
         bgImg.color = new Color(0.15f, 0.15f, 0.2f, 0.9f);
         Mask diamondMask = bgObj.AddComponent(typeof(Mask)) as Mask;
         diamondMask.showMaskGraphic = true;
-
-        float diagonalSize = innerSize * 1.42f;
+        
+float diagonalSize = innerSize * 1.42f;
         GameObject progressObj = CreateCenteredChild("ProgressFill", bgObj.transform, new Vector2(diagonalSize, diagonalSize), Vector2.zero);
-progressObj.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
+        progressObj.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
         fillImg = progressObj.AddComponent(typeof(Image)) as Image;
         fillImg.sprite = whiteSprite;
         fillImg.color = new Color(1f, 1f, 1f, 0.45f);
@@ -256,10 +261,19 @@ progressObj.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
         keyTxt.alignment = TextAnchor.MiddleCenter;
         keyTxt.color = new Color(1f, 0.95f, 0.75f, 0.95f);
         keyTxt.text = keyLabel;
-        GameObject lvlObj = CreateCenteredChild("LevelText", uprightContainer.transform, new Vector2(40, 26), new Vector2(0, -14));
+        // Licznik czasu odnowienia na samym srodku rombu
+        GameObject cdObj = CreateCenteredChild("CooldownText", uprightContainer.transform, new Vector2(56, 26), Vector2.zero);
+        cooldownTxt = cdObj.AddComponent(typeof(Text)) as Text;
+        cooldownTxt.font = font;
+        cooldownTxt.fontSize = 16;
+        cooldownTxt.fontStyle = FontStyle.Bold;
+        cooldownTxt.alignment = TextAnchor.MiddleCenter;
+        cooldownTxt.color = new Color(1f, 0.35f, 0.35f, 1f);
+        cooldownTxt.text = "";
+        GameObject lvlObj = CreateCenteredChild("LevelText", uprightContainer.transform, new Vector2(40, 26), new Vector2(0, -18));
         levelTxt = lvlObj.AddComponent(typeof(Text)) as Text;
         levelTxt.font = font;
-        levelTxt.fontSize = 19;
+        levelTxt.fontSize = 17;
         levelTxt.fontStyle = FontStyle.Bold;
         levelTxt.alignment = TextAnchor.MiddleCenter;
         levelTxt.color = Color.white;
@@ -340,21 +354,33 @@ progressObj.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
                 if (matched != null)
                 {
                     comboSpellNameText.text = matched.spellName.ToUpper();
-                    comboSpellNameText.color = Color.Lerp(matched.spellColor, Color.white, 0.55f);
+                    comboSpellNameText.color = matched.IsOnCooldown
+                    ? new Color(0.6f, 0.6f, 0.65f, 0.85f)
+                    : Color.Lerp(matched.spellColor, Color.white, 0.55f);
                 }
                 else
                 {
                     comboSpellNameText.text = "";
                 }
             }
-            UpdateDiamondSlotUI(spellBook.GetEquippedSpellQ(), diamondQBgImg, diamondQFillImg, diamondQLevelTxt);
-            UpdateDiamondSlotUI(spellBook.GetEquippedSpellE(), diamondEBgImg, diamondEFillImg, diamondELevelTxt);
+            UpdateDiamondSlotUI(spellBook.GetEquippedSpellQ(), diamondQBgImg, diamondQFillImg, diamondQLevelTxt, diamondQCooldownTxt);
+            UpdateDiamondSlotUI(spellBook.GetEquippedSpellE(), diamondEBgImg, diamondEFillImg, diamondELevelTxt, diamondECooldownTxt);
         }
     }
-    void UpdateDiamondSlotUI(SpellData spell, Image bgImg, Image fillImg, Text levelTxt)
+    void UpdateDiamondSlotUI(SpellData spell, Image bgImg, Image fillImg, Text levelTxt, Text cooldownTxt)
     {
         if (spell == null) return;
-        bgImg.color = spell.spellColor * 0.65f;
+        // Gdy zaklecie jest na cooldownie, przyciemniamy jego tlo i wyswietlamy pozostaly czas
+        if (spell.IsOnCooldown)
+        {
+            bgImg.color = spell.spellColor * 0.22f;
+            cooldownTxt.text = spell.currentCooldown.ToString("F1");
+        }
+        else
+        {
+            bgImg.color = spell.spellColor * 0.65f;
+            cooldownTxt.text = "";
+        }
         fillImg.fillAmount = spell.levelProgress;
         fillImg.color = spell.isBlockedByThreshold
         ? new Color(1f, 0.9f, 0.4f, 0.75f)

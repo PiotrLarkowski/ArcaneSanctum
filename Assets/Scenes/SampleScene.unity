@@ -760,7 +760,15 @@ GameObject:
   - component: {fileID: 2038130191}
   - component: {fileID: 2038130193}
   - component: {fileID: 2038130192}
+  - component: {fileID: 2038130196}
+  - component: {fileID: 2038130195}
   - component: {fileID: 2038130194}
+  - component: {fileID: 2038130197}
+  - component: {fileID: 2038130198}
+  - component: {fileID: 2038130199}
+  - component: {fileID: 2038130200}
+  - component: {fileID: 2038130201}
+  - component: {fileID: 2038130202}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -846,15 +854,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72faa4e459226e848ade94dedc3f8845, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovementSpells
-  blinkKey: 113
-  blinkDistance: 8
-  blinkFocusCost: 20
+  spellKeyQ: 113
+  baseBlinkDistance: 8
   cameraTransform: {fileID: 330585546}
-  elevatorKey: 101
+  spellKeyE: 101
   elevatorPlatformPrefab: {fileID: 6106022888626217707, guid: 992190b38ed3c7445aef8c1bf4ef7cc8, type: 3}
-  elevatorSpeed: 2.5
-  elevatorDuration: 8
-  elevatorFocusCost: 25
+  baseElevatorSpeed: 2.5
+  baseElevatorDuration: 8
 --- !u!114 &2038130193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -870,9 +876,16 @@ MonoBehaviour:
   maxFocus: 100
   currentFocus: 100
   baseRegenRate: 8
+  stamina: 100
+  hunger: 100
+  thirst: 100
   warmth: 100
   wetness: 0
-  hunger: 100
+  staminaDrainIdle: 0.15
+  staminaDrainMoving: 0.45
+  hungerDrainRate: 0.25
+  thirstDrainRate: 0.4
+  testRestoreKey: 104
 --- !u!114 &2038130194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -882,12 +895,119 @@ MonoBehaviour:
   m_GameObject: {fileID: 2038130188}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44bf6da8772de9641821c3c234d1fb85, type: 3}
+  m_Script: {fileID: 11500000, guid: bd8d3a9d088ad6b4b85bdfe0314f0f41, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpellSystem
-  actionBarSpells: []
-  libraryStudyKey: 98
+  m_EditorClassIdentifier: Assembly-CSharp::MageHUD
+--- !u!114 &2038130195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d5449b63dd0f1b4ca815a09cf02df6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellCaster
   maxElementsInCombo: 5
+--- !u!114 &2038130196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f2f40a7ba86f6a4ea84a69c622918cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellBook
+  baseElements: []
+  knownSpells: []
+  equippedSpellIndexQ: 0
+  equippedSpellIndexE: 1
+  libraryStudyKey: 98
+--- !u!114 &2038130197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14c42321d87c27040ba7a9f6f5ef3879, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellBookUI
+  toggleKey: 112
+--- !u!114 &2038130198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c94503fd62d188f40ae7c9e7f5e35819, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameMenuUI
+--- !u!114 &2038130199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 408bbe913d7c93e4293c2d1b88750640, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RuneCaster
+  minPointDistance: 14
+  minStrokeLength: 90
+  runeTrailColor: {r: 0.45, g: 0.85, b: 1, a: 0.95}
+--- !u!114 &2038130200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfd85f52004f40c4c828aac289b186c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalHUD
+--- !u!114 &2038130201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ecb5a5aedd05141ac8427c5e0ff274, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeepFocusSystem
+  activationKey: 304
+  slowMotionScale: 0.2
+  maxDuration: 15
+  cooldownDuration: 60
+--- !u!114 &2038130202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 806c24de4d7dab542ba772796aba9b19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BottomRightTabsUI
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

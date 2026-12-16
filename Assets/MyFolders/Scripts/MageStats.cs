@@ -4,27 +4,58 @@ public class MageStats : MonoBehaviour {
     [Header("Skupienie (Energia Maga)")]
     public float maxFocus = 100f;
     public float currentFocus = 100f;
-    public float baseRegenRate = 8f; // Ile Skupienia odnawia siê na sekundê
+    public float baseRegenRate = 8f;
 
-    [Header("Ukryte Statystyki Przetrwania (Styl 7 Days to Die)")]
-    [Range(0f, 100f)] public float warmth = 100f;   // 100 = ciep³o, 0 = wyziêbienie
-    [Range(0f, 100f)] public float wetness = 0f;    // 0 = sucho, 100 = przemoczony
-    [Range(0f, 100f)] public float hunger = 100f;   // 100 = najedzony, 0 = g³ód
+    [Header("Glowne Fiolki Przetrwania (0 = wyczerpanie, 100 = pelnia)")]
+    [Range(0f, 100f)] public float stamina = 100f;
+    [Range(0f, 100f)] public float hunger = 100f;
+    [Range(0f, 100f)] public float thirst = 100f;
+
+    [Header("Ukryte Statystyki Srodowiskowe")]
+    [Range(0f, 100f)] public float warmth = 100f;
+    [Range(0f, 100f)] public float wetness = 0f;
+
+    [Header("Tempo Zuzycia (na sekunde)")]
+    public float staminaDrainIdle = 0.15f;
+    public float staminaDrainMoving = 0.45f;
+    public float hungerDrainRate = 0.25f;
+    public float thirstDrainRate = 0.40f;
+
+    [Header("Testowy Klawisz Regeneracji (Odpoczynek / Posilek)")]
+    public KeyCode testRestoreKey = KeyCode.H;
 
     void Update()
     {
+        UpdateSurvivalNeeds();
         RegenerateFocus();
+
+        if (Input.GetKeyDown(testRestoreKey))
+        {
+            RestoreAllSurvivalStats();
+        }
+    }
+
+    void UpdateSurvivalNeeds()
+    {
+        bool isMoving = Mathf.Abs(Input.GetAxis("Horizontal")) > 0.1f || Mathf.Abs(Input.GetAxis("Vertical")) > 0.1f;
+        float currentStaminaDrain = isMoving ? staminaDrainMoving : staminaDrainIdle;
+
+        stamina = Mathf.Clamp(stamina - currentStaminaDrain * Time.deltaTime, 0f, 100f);
+        hunger = Mathf.Clamp(hunger - hungerDrainRate * Time.deltaTime, 0f, 100f);
+        thirst = Mathf.Clamp(thirst - thirstDrainRate * Time.deltaTime, 0f, 100f);
     }
 
     void RegenerateFocus()
     {
         if (currentFocus < maxFocus)
         {
-            // Mno¿nik regeneracji zale¿ny od stanu organizmu (zimno i przemoczenie spowalniaj¹)
             float conditionMultiplier = 1f;
-            if (warmth < 40f) conditionMultiplier -= 0.3f;
-            if (wetness > 50f) conditionMultiplier -= 0.3f;
-            if (hunger < 30f) conditionMultiplier -= 0.2f;
+
+            if (stamina < 30f) conditionMultiplier -= 0.25f;
+            if (hunger < 30f) conditionMultiplier -= 0.25f;
+            if (thirst < 30f) conditionMultiplier -= 0.30f;
+            if (warmth < 40f) conditionMultiplier -= 0.20f;
+            if (wetness > 50f) conditionMultiplier -= 0.20f;
 
             conditionMultiplier = Mathf.Clamp(conditionMultiplier, 0.1f, 1.5f);
 
@@ -33,15 +64,23 @@ public class MageStats : MonoBehaviour {
         }
     }
 
-    // Sprawdza, czy mag ma wystarczaj¹co Skupienia i je zu¿ywa
     public bool TrySpendFocus(float amount)
     {
         if (currentFocus >= amount)
         {
             currentFocus -= amount;
+            stamina = Mathf.Clamp(stamina - (amount * 0.08f), 0f, 100f);
             return true;
         }
-        Debug.Log("Za ma³o Skupienia! Musisz odpocz¹æ lub ogrzaæ organizm.");
+        Debug.Log("Za malo Skupienia! Musisz odpoczac lub uzupelnic fiolki przetrwania.");
         return false;
+    }
+
+    public void RestoreAllSurvivalStats()
+    {
+        stamina = 100f;
+        hunger = 100f;
+        thirst = 100f;
+        Debug.Log("[PRZETRWANIE] Uzupelniono Zmeczenie, Glod i Pragnienie do 100%.");
     }
 }

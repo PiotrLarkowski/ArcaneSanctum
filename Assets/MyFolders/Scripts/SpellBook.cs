@@ -22,6 +22,18 @@ public class SpellBook : MonoBehaviour {
 
     void Update()
     {
+        // Odliczanie indywidualnych cooldownow wszystkich zaklec
+        if (knownSpells != null)
+        {
+            for (int i = 0; i < knownSpells.Length; i++)
+            {
+                if (knownSpells[i] != null)
+                {
+                    knownSpells[i].UpdateCooldown(Time.deltaTime);
+                }
+            }
+        }
+
         if (Input.GetKeyDown(libraryStudyKey))
         {
             StudyInLibrary();
@@ -40,42 +52,46 @@ public class SpellBook : MonoBehaviour {
 
         knownSpells = new SpellData[4];
 
-        // 0: Blink -> klawisze 4 + 3 (Przestrzen + Blyskawica)
+        // 0: Blink -> klawisze 4 + 3 (Cooldown: 4.0s)
         knownSpells[0] = new SpellData
         {
             spellName = "Blink",
             spellColor = new Color(0.2f, 0.9f, 0.6f),
             focusCost = 20f,
+            cooldownDuration = 4.0f,
             recipeElementIndices = new int[] { 3, 2 },
             xpPerCast = 0.34f
         };
 
-        // 1: Platforma -> klawisze 4 + 5 (Przestrzen + Bariera)
+        // 1: Platforma -> klawisze 4 + 5 (Cooldown: 10.0s)
         knownSpells[1] = new SpellData
         {
             spellName = "Platforma",
             spellColor = new Color(0.95f, 0.8f, 0.25f),
             focusCost = 25f,
+            cooldownDuration = 10.0f,
             recipeElementIndices = new int[] { 3, 4 },
             xpPerCast = 0.34f
         };
 
-        // 2: Kula Ognia -> klawisze 1 + 1 (Ogien + Ogien)
+        // 2: Kula Ognia -> klawisze 1 + 1 (Cooldown: 2.5s)
         knownSpells[2] = new SpellData
         {
             spellName = "Kula Ognia",
             spellColor = new Color(0.95f, 0.3f, 0.1f),
             focusCost = 18f,
+            cooldownDuration = 2.5f,
             recipeElementIndices = new int[] { 0, 0 },
             xpPerCast = 0.25f
         };
 
-        // 3: Lodowa Tarcza -> klawisze 2 + 5 (Lod + Bariera)
+        // 3: Lodowa Tarcza -> klawisze 2 + 5 (Cooldown: 8.0s)
         knownSpells[3] = new SpellData
         {
             spellName = "Lodowa Tarcza",
             spellColor = new Color(0.2f, 0.75f, 1f),
             focusCost = 22f,
+            cooldownDuration = 8.0f,
             recipeElementIndices = new int[] { 1, 4 },
             xpPerCast = 0.25f
         };
