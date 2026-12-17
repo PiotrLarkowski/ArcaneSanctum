@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ public class SpellCaster : MonoBehaviour {
     private MageStats mageStats;
     private SpellBook spellBook;
     private MovementSpells movementSpells;
+    private CombatSpells combatSpells;
 
     public ArrayList QueuedElements => queuedElements;
 
@@ -20,6 +22,7 @@ public class SpellCaster : MonoBehaviour {
         mageStats = GetComponent(typeof(MageStats)) as MageStats;
         spellBook = GetComponent(typeof(SpellBook)) as SpellBook;
         movementSpells = GetComponent(typeof(MovementSpells)) as MovementSpells;
+        combatSpells = GetComponent(typeof(CombatSpells)) as CombatSpells;
     }
 
     void Update()
@@ -108,12 +111,21 @@ public class SpellCaster : MonoBehaviour {
                 if (movementSpells.CastElevator()) queuedElements.Clear();
                 return;
             }
+            if (matchedSpell.spellName == "Kula Ognia" && combatSpells != null)
+            {
+                if (combatSpells.CastFireball()) queuedElements.Clear();
+                return;
+            }
+            if (matchedSpell.spellName == "Lodowa Tarcza" && combatSpells != null)
+            {
+                if (combatSpells.CastIceShield()) queuedElements.Clear();
+                return;
+            }
 
             float spellCost = matchedSpell.GetEffectiveFocusCost();
             if (!mageStats.TrySpendFocus(spellCost)) return;
 
             matchedSpell.TriggerCooldown();
-            Debug.Log($"[LPM - ZAKLECIE] Rzucono '{matchedSpell.spellName}' (Poz. {matchedSpell.currentLevel}) | Cooldown: {matchedSpell.cooldownDuration:F1}s");
             spellBook.AdvanceSpellProgress(matchedSpell);
             queuedElements.Clear();
             return;

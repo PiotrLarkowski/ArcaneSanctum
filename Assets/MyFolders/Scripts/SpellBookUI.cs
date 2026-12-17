@@ -106,17 +106,27 @@ public class SpellBookUI : MonoBehaviour {
 
         if (hoveredSpellIndex >= 0 && spellBook != null)
         {
-            if (Input.GetKeyDown(KeyCode.Q))
+            SpellData targetSpell = spellBook.knownSpells[hoveredSpellIndex];
+            if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E))
             {
-                spellBook.equippedSpellIndexQ = hoveredSpellIndex;
-                Debug.Log($"[KSIEGA] Przypisano '{spellBook.knownSpells[hoveredSpellIndex].spellName}' pod klawisz Q.");
-                RefreshSpellList();
-            }
-            else if (Input.GetKeyDown(KeyCode.E))
-            {
-                spellBook.equippedSpellIndexE = hoveredSpellIndex;
-                Debug.Log($"[KSIEGA] Przypisano '{spellBook.knownSpells[hoveredSpellIndex].spellName}' pod klawisz E.");
-                RefreshSpellList();
+                if (!targetSpell.CanCastByQuickSlot)
+                {
+                    Debug.Log($"[KSIEGA] '{targetSpell.spellName}' wymaga Tieru III (poz. 61+), aby przypisac je do rombu Q/E!");
+                    return;
+                }
+
+                if (Input.GetKeyDown(KeyCode.Q))
+                {
+                    spellBook.equippedSpellIndexQ = hoveredSpellIndex;
+                    Debug.Log($"[KSIEGA] Przypisano '{targetSpell.spellName}' pod klawisz Q.");
+                    RefreshSpellList();
+                }
+                else if (Input.GetKeyDown(KeyCode.E))
+                {
+                    spellBook.equippedSpellIndexE = hoveredSpellIndex;
+                    Debug.Log($"[KSIEGA] Przypisano '{targetSpell.spellName}' pod klawisz E.");
+                    RefreshSpellList();
+                }
             }
         }
     }
@@ -178,17 +188,17 @@ public class SpellBookUI : MonoBehaviour {
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
 
-        bookPanel = CreateCenteredChild("SpellBook_Panel", canvasObj.transform, new Vector2(760, 540), new Vector2(0, 30));
+        bookPanel = CreateCenteredChild("SpellBook_Panel", canvasObj.transform, new Vector2(780, 550), new Vector2(0, 30));
         Image panelBorder = bookPanel.AddComponent(typeof(Image)) as Image;
         panelBorder.sprite = whiteSprite;
         panelBorder.color = new Color(0.85f, 0.78f, 0.55f, 0.9f);
 
-        GameObject innerBg = CreateCenteredChild("InnerBackground", bookPanel.transform, new Vector2(754, 534), Vector2.zero);
+        GameObject innerBg = CreateCenteredChild("InnerBackground", bookPanel.transform, new Vector2(774, 544), Vector2.zero);
         Image bgImg = innerBg.AddComponent(typeof(Image)) as Image;
         bgImg.sprite = whiteSprite;
         bgImg.color = new Color(0.07f, 0.08f, 0.11f, 0.94f);
 
-        GameObject titleObj = CreateCenteredChild("TitleText", innerBg.transform, new Vector2(700, 36), new Vector2(0, 232));
+        GameObject titleObj = CreateCenteredChild("TitleText", innerBg.transform, new Vector2(720, 36), new Vector2(0, 236));
         Text titleTxt = titleObj.AddComponent(typeof(Text)) as Text;
         titleTxt.font = defaultFont;
         titleTxt.fontSize = 23;
@@ -197,20 +207,20 @@ public class SpellBookUI : MonoBehaviour {
         titleTxt.color = new Color(1f, 0.92f, 0.65f, 1f);
         titleTxt.text = "KSIEGA ZAKLEC (P / ESC - ZAMKNIJ)";
 
-        GameObject hintObj = CreateCenteredChild("HintText", innerBg.transform, new Vector2(700, 24), new Vector2(0, 205));
+        GameObject hintObj = CreateCenteredChild("HintText", innerBg.transform, new Vector2(720, 24), new Vector2(0, 208));
         Text hintTxt = hintObj.AddComponent(typeof(Text)) as Text;
         hintTxt.font = defaultFont;
         hintTxt.fontSize = 13;
         hintTxt.alignment = TextAnchor.MiddleCenter;
         hintTxt.color = new Color(0.8f, 0.85f, 0.95f, 0.85f);
-        hintTxt.text = "Najedz kursorem na zaklecie i wcisnij [Q] lub [E], aby przypisac je do rombu";
+        hintTxt.text = "Tier I: Zywioly | Tier II (31+): Runy PPM | Tier III (61+): Przypisz pod [Q] lub [E] | Tier IV (91+): Mistrzostwo";
 
-        GameObject divider = CreateCenteredChild("Divider", innerBg.transform, new Vector2(700, 2), new Vector2(0, 186));
+        GameObject divider = CreateCenteredChild("Divider", innerBg.transform, new Vector2(720, 2), new Vector2(0, 189));
         Image divImg = divider.AddComponent(typeof(Image)) as Image;
         divImg.sprite = whiteSprite;
         divImg.color = new Color(0.85f, 0.78f, 0.55f, 0.4f);
 
-        GameObject containerObj = CreateCenteredChild("EntriesContainer", innerBg.transform, new Vector2(710, 410), new Vector2(0, -32));
+        GameObject containerObj = CreateCenteredChild("EntriesContainer", innerBg.transform, new Vector2(730, 415), new Vector2(0, -32));
         entriesContainer = containerObj.transform;
     }
 
@@ -227,7 +237,7 @@ public class SpellBookUI : MonoBehaviour {
             Destroy(entriesContainer.GetChild(i).gameObject);
         }
 
-        float rowHeight = 82f;
+        float rowHeight = 84f;
         float rowSpacing = 10f;
         float startY = 160f;
 
@@ -243,7 +253,7 @@ public class SpellBookUI : MonoBehaviour {
 
     void CreateSpellRow(SpellData spell, int spellIndex, float posY, float height)
     {
-        GameObject rowObj = CreateCenteredChild($"SpellRow_{spell.spellName}", entriesContainer, new Vector2(700, height), new Vector2(0, posY));
+        GameObject rowObj = CreateCenteredChild($"SpellRow_{spell.spellName}", entriesContainer, new Vector2(720, height), new Vector2(0, posY));
         RectTransform rowRect = rowObj.GetComponent(typeof(RectTransform)) as RectTransform;
         Image rowBg = rowObj.AddComponent(typeof(Image)) as Image;
         rowBg.sprite = whiteSprite;
@@ -253,101 +263,141 @@ public class SpellBookUI : MonoBehaviour {
         rowImages.Add(rowBg);
         rowSpellIndices.Add(spellIndex);
 
-        GameObject accent = CreateCenteredChild("Accent", rowObj.transform, new Vector2(6, height), new Vector2(-347, 0));
+        GameObject accent = CreateCenteredChild("Accent", rowObj.transform, new Vector2(6, height), new Vector2(-357, 0));
         Image accentImg = accent.AddComponent(typeof(Image)) as Image;
         accentImg.sprite = whiteSprite;
         accentImg.color = spell.spellColor;
 
-        GameObject nameObj = CreateCenteredChild("SpellName", rowObj.transform, new Vector2(360, 28), new Vector2(-150, 18));
+        GameObject nameObj = CreateCenteredChild("SpellName", rowObj.transform, new Vector2(430, 28), new Vector2(-125, 19));
         Text nameTxt = nameObj.AddComponent(typeof(Text)) as Text;
         nameTxt.font = defaultFont;
-        nameTxt.fontSize = 18;
-        nameTxt.fontStyle = FontStyle.Bold;
+        nameTxt.fontSize = 17;
+nameTxt.fontStyle = FontStyle.Bold;
         nameTxt.alignment = TextAnchor.MiddleLeft;
         nameTxt.color = Color.Lerp(spell.spellColor, Color.white, 0.6f);
-        nameTxt.text = $"{spell.spellName.ToUpper()}  (Poz. {spell.currentLevel}/9)";
-
-
-        GameObject costObj = CreateCenteredChild("FocusCost", rowObj.transform, new Vector2(150, 28), new Vector2(145, 18));
+        string equippedBadge = "";
+        if (spellBook.equippedSpellIndexQ == spellIndex) equippedBadge += " [Q]";
+        if (spellBook.equippedSpellIndexE == spellIndex) equippedBadge += " [E]";
+        nameTxt.text = $"{spell.spellName.ToUpper()}  (Tier {spell.CurrentTierRoman} | Poz. {spell.currentLevel}/99){equippedBadge}";
+        GameObject costObj = CreateCenteredChild("FocusCost", rowObj.transform, new Vector2(150, 28), new Vector2(148, 19));
         Text costTxt = costObj.AddComponent(typeof(Text)) as Text;
         costTxt.font = defaultFont;
         costTxt.fontSize = 14;
         costTxt.alignment = TextAnchor.MiddleRight;
         costTxt.color = new Color(0.45f, 0.8f, 1f, 0.95f);
-        costTxt.text = $"Skupienie: {spell.GetEffectiveFocusCost():F0}";
+        costTxt.text = $"Skupienie: {spell.GetEffectiveFocusCost():F1}";
         if (spell.recipeElementIndices != null && spell.recipeElementIndices.Length > 0)
         {
             float orbSize = 18f;
             float orbGap = 6f;
-            float startOrbX = -320f;
+            float startOrbX = -330f;
             string[] recipeSteps = new string[spell.recipeElementIndices.Length];
             for (int r = 0; r < spell.recipeElementIndices.Length; r++)
             {
                 int elemIdx = spell.recipeElementIndices[r];
                 ElementData elem = spellBook.baseElements[elemIdx];
                 float orbX = startOrbX + r * (orbSize + orbGap);
-                GameObject orb = CreateCenteredChild($"Orb_{r}", rowObj.transform, new Vector2(orbSize, orbSize), new Vector2(orbX, -15));
+                GameObject orb = CreateCenteredChild($"Orb_{r}", rowObj.transform, new Vector2(orbSize, orbSize), new Vector2(orbX, -16));
                 Image orbImg = orb.AddComponent(typeof(Image)) as Image;
                 orbImg.sprite = circleSprite;
                 orbImg.color = elem.elementColor;
                 recipeSteps[r] = $"[{elemIdx + 1}] {elem.elementName}";
             }
-            float textOffsetX = startOrbX + spell.recipeElementIndices.Length * (orbSize + orbGap) + 195f;
-            GameObject recipeTextObj = CreateCenteredChild("RecipeText", rowObj.transform, new Vector2(380, 24), new Vector2(textOffsetX, -15));
+            float textOffsetX = startOrbX + spell.recipeElementIndices.Length * (orbSize + orbGap) + 185f;
+            GameObject recipeTextObj = CreateCenteredChild("RecipeText", rowObj.transform, new Vector2(360, 24), new Vector2(textOffsetX, -16));
             Text recipeTxt = recipeTextObj.AddComponent(typeof(Text)) as Text;
             recipeTxt.font = defaultFont;
             recipeTxt.fontSize = 14;
             recipeTxt.alignment = TextAnchor.MiddleLeft;
             recipeTxt.color = new Color(0.85f, 0.85f, 0.9f, 0.9f);
-            recipeTxt.text = string.Join(" + ", recipeSteps);
+            recipeTxt.text = $"{string.Join(" + ", recipeSteps)}  ({spell.currentLevelCasts}/{spell.RequiredCastsForNextLevel})";
         }
-        BuildRuneDiagramBox(rowObj.transform, spell.spellName, new Vector2(292, 0));
+        BuildRuneDiagramBox(rowObj.transform, spell.spellName, new Vector2(296, 0));
     }
     void BuildRuneDiagramBox(Transform rowParent, string spellName, Vector2 anchoredPos)
     {
-        GameObject boxBorder = CreateCenteredChild("RuneDiagramBox", rowParent, new Vector2(86, 68), anchoredPos);
+        SpellData data = spellBook != null ? spellBook.GetSpellByName(spellName) : null;
+        bool unlocked = (data != null && data.CanCastByRune);
+        GameObject boxBorder = CreateCenteredChild("RuneDiagramBox", rowParent, new Vector2(96, 68), anchoredPos);
         Image borderImg = boxBorder.AddComponent(typeof(Image)) as Image;
         borderImg.sprite = whiteSprite;
-        borderImg.color = new Color(0.85f, 0.78f, 0.55f, 0.45f);
-        GameObject boxBg = CreateCenteredChild("BoxInner", boxBorder.transform, new Vector2(82, 64), Vector2.zero);
+        borderImg.color = unlocked ? new Color(0.85f, 0.78f, 0.55f, 0.75f) : new Color(0.35f, 0.35f, 0.4f, 0.35f);
+        GameObject boxBg = CreateCenteredChild("BoxInner", boxBorder.transform, new Vector2(92, 64), Vector2.zero);
         Image bgImg = boxBg.AddComponent(typeof(Image)) as Image;
         bgImg.sprite = whiteSprite;
         bgImg.color = new Color(0.06f, 0.07f, 0.1f, 0.95f);
-        Color runeGold = new Color(0.45f, 0.85f, 1f, 0.95f);
+        // Gdy zaklecie nie osiagnelo jeszcze Tieru II (poz. 31+), okienko runy pozostaje puste
+        if (!unlocked)
+        {
+            return;
+        }
+        Color runeColor = new Color(0.45f, 0.85f, 1f, 0.95f);
         if (spellName == "Blink")
         {
-            GameObject ringObj = CreateCenteredChild("CircleRuneIcon", boxBg.transform, new Vector2(34, 34), new Vector2(0, 7));
+            GameObject ringObj = CreateCenteredChild("CircleRuneIcon", boxBg.transform, new Vector2(32, 32), new Vector2(0, 8));
             Image ringImg = ringObj.AddComponent(typeof(Image)) as Image;
             ringImg.sprite = ringSprite;
-            ringImg.color = runeGold;
-            CreateRuneCaption(boxBg.transform, "PPM: Okrag");
+            ringImg.color = runeColor;
+            CreateRuneCaption(boxBg.transform, "Okrag");
         }
         else if (spellName == "Platforma" || spellName == "Magiczna Winda")
         {
-            GameObject lineObj = CreateCenteredChild("LineRuneIcon", boxBg.transform, new Vector2(46, 4), new Vector2(-2, 7));
+            GameObject lineObj = CreateCenteredChild("LineRuneIcon", boxBg.transform, new Vector2(44, 4), new Vector2(-2, 8));
             Image lineImg = lineObj.AddComponent(typeof(Image)) as Image;
             lineImg.sprite = whiteSprite;
-            lineImg.color = runeGold;
-            GameObject arrowTop = CreateCenteredChild("ArrowTop", boxBg.transform, new Vector2(12, 3.5f), new Vector2(17, 11));
+            lineImg.color = runeColor;
+            GameObject arrowTop = CreateCenteredChild("ArrowTop", boxBg.transform, new Vector2(11, 3.5f), new Vector2(16, 12));
             arrowTop.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
             Image topImg = arrowTop.AddComponent(typeof(Image)) as Image;
             topImg.sprite = whiteSprite;
-            topImg.color = runeGold;
-            GameObject arrowBot = CreateCenteredChild("ArrowBot", boxBg.transform, new Vector2(12, 3.5f), new Vector2(17, 3));
+            topImg.color = runeColor;
+            GameObject arrowBot = CreateCenteredChild("ArrowBot", boxBg.transform, new Vector2(11, 3.5f), new Vector2(16, 4));
             arrowBot.transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
             Image botImg = arrowBot.AddComponent(typeof(Image)) as Image;
             botImg.sprite = whiteSprite;
-            botImg.color = runeGold;
-            CreateRuneCaption(boxBg.transform, "PPM: W prawo");
+            botImg.color = runeColor;
+            CreateRuneCaption(boxBg.transform, "W prawo");
         }
-        else
+        else if (spellName == "Kula Ognia")
         {
-            CreateRuneCaption(boxBg.transform, "Brak runy", 0f);
+            GameObject leftSide = CreateCenteredChild("TriLeft", boxBg.transform, new Vector2(30, 3.5f), new Vector2(-7, 8));
+            leftSide.transform.localRotation = Quaternion.Euler(0f, 0f, 60f);
+            Image leftImg = leftSide.AddComponent(typeof(Image)) as Image;
+            leftImg.sprite = whiteSprite;
+            leftImg.color = runeColor;
+            GameObject rightSide = CreateCenteredChild("TriRight", boxBg.transform, new Vector2(30, 3.5f), new Vector2(7, 8));
+            rightSide.transform.localRotation = Quaternion.Euler(0f, 0f, -60f);
+            Image rightImg = rightSide.AddComponent(typeof(Image)) as Image;
+            rightImg.sprite = whiteSprite;
+            rightImg.color = runeColor;
+            GameObject botSide = CreateCenteredChild("TriBot", boxBg.transform, new Vector2(30, 3.5f), new Vector2(0, -4));
+            Image botImg = botSide.AddComponent(typeof(Image)) as Image;
+            botImg.sprite = whiteSprite;
+            botImg.color = runeColor;
+            CreateRuneCaption(boxBg.transform, "Trojkat");
+        }
+        else if (spellName == "Lodowa Tarcza")
+        {
+            GameObject vLine = CreateCenteredChild("VertLine", boxBg.transform, new Vector2(4, 32), new Vector2(0, 9));
+            Image vImg = vLine.AddComponent(typeof(Image)) as Image;
+            vImg.sprite = whiteSprite;
+            vImg.color = runeColor;
+            GameObject arrL = CreateCenteredChild("ArrL", boxBg.transform, new Vector2(11, 3.5f), new Vector2(-4, -4));
+            arrL.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            Image arrLImg = arrL.AddComponent(typeof(Image)) as Image;
+            arrLImg.sprite = whiteSprite;
+            arrLImg.color = runeColor;
+            GameObject arrR = CreateCenteredChild("ArrR", boxBg.transform, new Vector2(11, 3.5f), new Vector2(4, -4));
+            arrR.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Image arrRImg = arrR.AddComponent(typeof(Image)) as Image;
+            arrRImg.sprite = whiteSprite;
+            arrRImg.color = runeColor;
+            CreateRuneCaption(boxBg.transform, "W dol");
         }
     }
     void CreateRuneCaption(Transform parent, string caption, float posY = -20f)
     {
-        GameObject capObj = CreateCenteredChild("RuneCaption", parent, new Vector2(78, 18), new Vector2(0, posY));
+        GameObject capObj = CreateCenteredChild("RuneCaption", parent, new Vector2(86, 18), new Vector2(0, posY));
         Text capTxt = capObj.AddComponent(typeof(Text)) as Text;
         capTxt.font = defaultFont;
         capTxt.fontSize = 10;

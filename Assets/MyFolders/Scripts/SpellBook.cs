@@ -5,12 +5,12 @@ public class SpellBook : MonoBehaviour {
     [Header("Zywioly na pasku 1-6 (Bez poziomowania)")]
     public ElementData[] baseElements;
 
-    [Header("Ksiega Zaklec (Poziomowane 1-9)")]
+    [Header("Ksiega Zaklec (Poziomowane 1-99, 4 Tiery)")]
     public SpellData[] knownSpells;
 
-    [Header("Przypisane Duze Zaklecia (Romby Q i E)")]
-    public int equippedSpellIndexQ = 0; // Domyslnie Blink
-    public int equippedSpellIndexE = 1; // Domyslnie Platforma
+    [Header("Przypisane Duze Zaklecia (Romby Q i E - wymagaja Tier III)")]
+    public int equippedSpellIndexQ = -1;
+    public int equippedSpellIndexE = -1;
 
     [Header("Ustawienia Biblioteki")]
     public KeyCode libraryStudyKey = KeyCode.B;
@@ -22,7 +22,6 @@ public class SpellBook : MonoBehaviour {
 
     void Update()
     {
-        // Odliczanie indywidualnych cooldownow wszystkich zaklec
         if (knownSpells != null)
         {
             for (int i = 0; i < knownSpells.Length; i++)
@@ -59,8 +58,7 @@ public class SpellBook : MonoBehaviour {
             spellColor = new Color(0.2f, 0.9f, 0.6f),
             focusCost = 20f,
             cooldownDuration = 4.0f,
-            recipeElementIndices = new int[] { 3, 2 },
-            xpPerCast = 0.34f
+            recipeElementIndices = new int[] { 3, 2 }
         };
 
         // 1: Platforma -> klawisze 4 + 5 (Cooldown: 10.0s)
@@ -70,8 +68,7 @@ public class SpellBook : MonoBehaviour {
             spellColor = new Color(0.95f, 0.8f, 0.25f),
             focusCost = 25f,
             cooldownDuration = 10.0f,
-            recipeElementIndices = new int[] { 3, 4 },
-            xpPerCast = 0.34f
+            recipeElementIndices = new int[] { 3, 4 }
         };
 
         // 2: Kula Ognia -> klawisze 1 + 1 (Cooldown: 2.5s)
@@ -81,8 +78,7 @@ public class SpellBook : MonoBehaviour {
             spellColor = new Color(0.95f, 0.3f, 0.1f),
             focusCost = 18f,
             cooldownDuration = 2.5f,
-            recipeElementIndices = new int[] { 0, 0 },
-            xpPerCast = 0.25f
+            recipeElementIndices = new int[] { 0, 0 }
         };
 
         // 3: Lodowa Tarcza -> klawisze 2 + 5 (Cooldown: 8.0s)
@@ -92,8 +88,7 @@ public class SpellBook : MonoBehaviour {
             spellColor = new Color(0.2f, 0.75f, 1f),
             focusCost = 22f,
             cooldownDuration = 8.0f,
-            recipeElementIndices = new int[] { 1, 4 },
-            xpPerCast = 0.25f
+            recipeElementIndices = new int[] { 1, 4 }
         };
     }
 
@@ -150,24 +145,25 @@ public class SpellBook : MonoBehaviour {
 
     public void AdvanceSpellProgress(SpellData spell)
     {
-        if (spell == null) return;
+        if (spell == null || spell.currentLevel >= 99) return;
 
-        if (spell.currentLevel < 9 && !spell.isBlockedByThreshold)
+        if (!spell.isBlockedByThreshold)
         {
-            spell.levelProgress += spell.xpPerCast;
+            spell.currentLevelCasts++;
+            int required = spell.RequiredCastsForNextLevel;
 
-            if (spell.levelProgress >= 1f)
+            if (spell.currentLevelCasts >= required)
             {
                 if (spell.currentLevel < spell.currentLevelCap)
                 {
                     spell.currentLevel++;
-                    spell.levelProgress = 0f;
-                    Debug.Log($"[AWANS ZAKLECIA] '{spell.spellName}' osiagnelo poziom {spell.currentLevel}!");
+                    spell.currentLevelCasts = 0;
+                    Debug.Log($"[AWANS ZAKLECIA] '{spell.spellName}' -> Poz. {spell.currentLevel}/99 (Tier {spell.CurrentTierRoman}) | Koszt Skupienia: {spell.GetEffectiveFocusCost():F1}");
                 }
                 else
                 {
-                    spell.levelProgress = 1f;
-                    Debug.Log($"[PROG] '{spell.spellName}' zatrzymalo sie na progu poziomu {spell.currentLevelCap}! Odwiedz Biblioteke (klawisz B).");
+                    spell.currentLevelCasts = required;
+                    Debug.Log($"[PROG TIERU] '{spell.spellName}' zatrzymalo sie na poziomie {spell.currentLevelCap}! Odwiedz Biblioteke (B), aby odblokowac kolejny Tier.");
                 }
             }
         }
@@ -181,18 +177,19 @@ public class SpellBook : MonoBehaviour {
         for (int i = 0; i < knownSpells.Length; i++)
         {
             SpellData spell = knownSpells[i];
-            if (spell.isBlockedByThreshold && spell.currentLevelCap < 9)
+            if (spell.isBlockedByThreshold && spell.currentLevelCap < 99)
             {
-                spell.currentLevelCap = Mathf.Min(9, spell.currentLevelCap + 3);
+                spell.currentLevelCap = Mathf.Min(99, spell.currentLevelCap + 30);
                 spell.currentLevel++;
-                spell.levelProgress = 0f;
+                spell.currentLevelCasts = 0;
                 unlockedCount++;
+                Debug.Log($"[BIBLIOTEKA] '{spell.spellName}' awansowalo do Tieru {spell.CurrentTierRoman} (Poz. {spell.currentLevel})!");
             }
         }
 
-        if (unlockedCount > 0)
-            Debug.Log($"[BIBLIOTEKA] Sesja studiow zakonczona! Przelamano prog i awansowano {unlockedCount} zaklec.");
-        else
-            Debug.Log("[BIBLIOTEKA] Zadne zaklecie nie osiagnelo jeszcze progu wymaganego do studiow.");
+        if (unlockedCount == 0)
+        {
+            Debug.Log("[BIBLIOTEKA] Zadne zaklecie nie osiagnelo jeszcze progu Tieru (poz. 30, 60 lub 90).");
+        }
     }
 }

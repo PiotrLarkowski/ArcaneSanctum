@@ -369,8 +369,15 @@ float diagonalSize = innerSize * 1.42f;
     }
     void UpdateDiamondSlotUI(SpellData spell, Image bgImg, Image fillImg, Text levelTxt, Text cooldownTxt)
     {
-        if (spell == null) return;
-        // Gdy zaklecie jest na cooldownie, przyciemniamy jego tlo i wyswietlamy pozostaly czas
+        if (spell == null)
+        {
+            bgImg.color = new Color(0.12f, 0.13f, 0.18f, 0.75f);
+            fillImg.fillAmount = 0f;
+            cooldownTxt.text = "";
+            levelTxt.text = "-";
+            return;
+        }
+
         if (spell.IsOnCooldown)
         {
             bgImg.color = spell.spellColor * 0.22f;
@@ -381,10 +388,12 @@ float diagonalSize = innerSize * 1.42f;
             bgImg.color = spell.spellColor * 0.65f;
             cooldownTxt.text = "";
         }
-        fillImg.fillAmount = spell.levelProgress;
+
+        fillImg.fillAmount = spell.LevelProgressRatio;
         fillImg.color = spell.isBlockedByThreshold
-        ? new Color(1f, 0.9f, 0.4f, 0.75f)
-        : new Color(1f, 1f, 1f, 0.45f);
-        levelTxt.text = spell.currentLevel.ToString();
+            ? new Color(1f, 0.9f, 0.4f, 0.75f)
+            : new Color(1f, 1f, 1f, 0.45f);
+
+        levelTxt.text = $"{spell.CurrentTierRoman}·{spell.currentLevel}";
     }
 }

@@ -383,6 +383,51 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &486837648
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 486837650}
+  - component: {fileID: 486837649}
+  m_Layer: 0
+  m_Name: 'GameManagers '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &486837649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 486837648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 865c225977de2f749935d45eaa72b1e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DevConsole
+  toggleConsoleKey: 96
+--- !u!4 &486837650
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 486837648}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.93751, y: -0, z: 3.88804}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -769,6 +814,7 @@ GameObject:
   - component: {fileID: 2038130200}
   - component: {fileID: 2038130201}
   - component: {fileID: 2038130202}
+  - component: {fileID: 2038130203}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1008,6 +1054,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 806c24de4d7dab542ba772796aba9b19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomRightTabsUI
+--- !u!114 &2038130203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0963f38bc1f37364ba4c34691aff4869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatSpells
+  cameraTransform: {fileID: 0}
+  fireballSpeed: 28
+  fireballBaseDamage: 35
+  fireballLifetime: 4
+  iceShieldDuration: 10
+  iceShieldAbsorption: 60
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1017,3 +1081,4 @@ SceneRoots:
   - {fileID: 1984946684}
   - {fileID: 1647494650}
   - {fileID: 2038130190}
+  - {fileID: 486837650}
