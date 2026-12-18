@@ -17,6 +17,23 @@ public class CombatSpells : MonoBehaviour {
     private SpellBook spellBook;
     private GameObject activeShieldVisual;
     private float activeShieldTimer = 0f;
+    private float currentShieldAbsorption = 0f;
+    public float CurrentShieldAbsorption => currentShieldAbsorption;
+
+    public float GetScaledFireballDamage(int level)
+    {
+        return fireballBaseDamage + (level - 1) * 2.5f;
+    }
+
+    public float GetScaledShieldDuration(int level)
+    {
+        return iceShieldDuration + (level - 1) * 0.15f;
+    }
+
+    public float GetScaledShieldAbsorption(int level)
+    {
+        return iceShieldAbsorption + (level - 1) * 4f;
+    }
 
     public bool IsIceShieldActive => activeShieldTimer > 0f;
 
@@ -55,6 +72,7 @@ public class CombatSpells : MonoBehaviour {
 
     public bool CastFireball()
     {
+
         float cost = 18f;
         int spellLevel = 1;
         SpellData data = null;
@@ -110,7 +128,8 @@ public class CombatSpells : MonoBehaviour {
 
         FireballProjectile proj = fireballObj.AddComponent(typeof(FireballProjectile)) as FireballProjectile;
         proj.owner = gameObject;
-        proj.damage = fireballBaseDamage;
+        float finalDamage = GetScaledFireballDamage(spellLevel);
+        proj.damage = finalDamage;
         Destroy(fireballObj, fireballLifetime);
 
         if (spellBook != null && data != null)
@@ -151,7 +170,9 @@ public class CombatSpells : MonoBehaviour {
             Destroy(activeShieldVisual);
         }
 
-        activeShieldTimer = iceShieldDuration;
+        float finalDuration = GetScaledShieldDuration(spellLevel);
+        currentShieldAbsorption = GetScaledShieldAbsorption(spellLevel);
+        activeShieldTimer = finalDuration;
         activeShieldVisual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         activeShieldVisual.name = "IceShield_Aura";
         activeShieldVisual.transform.SetParent(transform, false);
@@ -202,6 +223,11 @@ public class FireballProjectile : MonoBehaviour {
         hasExploded = true;
         SpawnExplosionEffect(transform.position);
         Debug.Log($"[TRAFIENIE] Kula Ognia uderzyla w '{other.gameObject.name}' zadajac {damage:F0} obrazen!");
+        TrainingTarget target = other.GetComponentInParent(typeof(TrainingTarget)) as TrainingTarget;
+        if (target != null)
+        {
+            target.TakeThermalDamage(damage);
+        }
         Destroy(gameObject);
     }
 

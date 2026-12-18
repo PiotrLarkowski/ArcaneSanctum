@@ -30,6 +30,8 @@ public class RuneCaster : MonoBehaviour {
     private Sprite whiteSprite;
     private Sprite circleSprite;
 
+    public int requiredRuneLevel = 15;
+
     void Start()
     {
         mageController = GetComponent(typeof(MageController)) as MageController;
@@ -39,6 +41,16 @@ public class RuneCaster : MonoBehaviour {
 
         CreateSprites();
         BuildRuneCanvas();
+    }
+    bool CanDrawAnyRune()
+    {
+        if (spellBook == null || spellBook.knownSpells == null) return false;
+        for (int i = 0; i < spellBook.knownSpells.Length; i++)
+        {
+            if (spellBook.knownSpells[i].currentLevel >= requiredRuneLevel)
+                return true;
+        }
+        return false;
     }
 
     void CreateSprites()
@@ -127,7 +139,7 @@ public class RuneCaster : MonoBehaviour {
             }
         }
 
-        if (Input.GetMouseButtonDown(1) && !isDrawing)
+        if (Input.GetMouseButtonDown(1) && !isDrawing && CanDrawAnyRune())
         {
             if (Cursor.lockState == CursorLockMode.Locked)
             {

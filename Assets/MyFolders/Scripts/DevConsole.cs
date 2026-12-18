@@ -150,6 +150,19 @@ public class DevConsole : MonoBehaviour {
             return;
         }
 
+        if (cmd == "cd")
+        {
+            if (spellBook != null && spellBook.knownSpells != null)
+            {
+                for (int i = 0; i < spellBook.knownSpells.Length; i++)
+                {
+                    spellBook.knownSpells[i].currentCooldown = 0f;
+                }
+                AddLog("[OK] Zresetowano czasy odnowienia wszystkich zaklec.");
+            }
+            return;
+        }
+
         if (cmd == "library")
         {
             if (spellBook != null)

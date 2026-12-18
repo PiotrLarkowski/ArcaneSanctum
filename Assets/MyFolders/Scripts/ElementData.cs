@@ -26,6 +26,12 @@ public class SpellData {
     [Header("System Progow Tierow i Biblioteki")]
     public int currentLevelCap = 30;
 
+    public float GetLevelEfficiencyMultiplier()
+    {
+        float progress = Mathf.Clamp01((currentLevel - 1) / 98f);
+        return 1f - (progress * 0.5f);
+    }
+
     public int CurrentTier
     {
         get
@@ -81,13 +87,12 @@ public class SpellData {
     // Wyzszy poziom zmniejsza wylacznie koszt Skupienia (od 100% na poz. 1 do 20% na poz. 99)
     public float GetEffectiveFocusCost()
     {
-        float reduction = (currentLevel - 1) * 0.00816f;
-        return focusCost * Mathf.Clamp(1f - reduction, 0.20f, 1f);
+        return focusCost * GetLevelEfficiencyMultiplier();
     }
 
     public void TriggerCooldown()
     {
-        currentCooldown = cooldownDuration;
+        currentCooldown = cooldownDuration * GetLevelEfficiencyMultiplier();
     }
 
     public void UpdateCooldown(float deltaTime)
