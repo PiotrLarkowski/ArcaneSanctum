@@ -1,5 +1,14 @@
 using UnityEngine;
 
+public enum SpellSchool {
+    Destruction,    // Zniszczenie
+    Restoration,    // Leczenie
+    Illusion,       // Iluzja
+    Curses,         // Klatwy
+    Protection,     // Ochrona (tarcze i bariery)
+    SpaceAndWard    // Przestrzen
+}
+
 [System.Serializable]
 public class ElementData {
     public string elementName;
@@ -9,15 +18,31 @@ public class ElementData {
 
 [System.Serializable]
 public class SpellData {
+    [TextArea(2, 4)] public string description = "";
+
+    [Header("Tozsamosc i Szkola Magii")]
     public string spellName;
+    public SpellSchool school = SpellSchool.Destruction;
     public Color spellColor;
+
+    [Header("Parametry Rzucania (Poziom 1)")]
     public float focusCost = 20f;
-    [Tooltip("Staly, nieprzyspieszalny czas odnowienia zaklecia w sekundach")]
+    [Tooltip("Bazowy czas odnowienia zaklecia w sekundach (skaluje sie do -50% na poz. 99)")]
     public float cooldownDuration = 3f;
+    [Tooltip("Czas inkantacji/rzucania w sekundach (0 = natychmiastowe)")]
+    public float castTime = 0f;
     [HideInInspector] public float currentCooldown = 0f;
 
-    [Tooltip("Indeksy zywiolow (0=Ogien, 1=Lod, 2=Blyskawica, 3=Przestrzen, 4=Bariera, 5=Piorun)")]
+    [Header("Sekwencja Zywiolow i Runa")]
+    [Tooltip("Kolejnosc ma znaczenie: (0=Ogien, 1=Lod, 2=Blyskawica, 3=Przestrzen, 4=Bariera, 5=Piorun)")]
     public int[] recipeElementIndices;
+    public string runePatternId = "";
+
+    [Header("Odblokowanie i Wymagania Szkoly Magii")]
+    public bool isUnlocked = true;
+    public SpellSchool requiredSchool = SpellSchool.Destruction;
+    public int requiredKnownSpellsCount = 0;
+    public int requiredMinSpellLevel = 1;
 
     [Header("Progresja Zaklecia (Skala 1-99, 4 Tiery)")]
     [Range(1, 99)] public int currentLevel = 1;
@@ -61,7 +86,6 @@ public class SpellData {
     // Tier III (61+) odblokowuje szybkie rzucanie z rombow Q/E
     public bool CanCastByQuickSlot => CurrentTier >= 3;
 
-    // Postep geometryczny wymaganych rzucen na kolejny poziom (startuje od 2)
     public int RequiredCastsForNextLevel
     {
         get
@@ -84,10 +108,17 @@ public class SpellData {
     public bool isBlockedByThreshold => currentLevel >= currentLevelCap && currentLevel < 99 && currentLevelCasts >= RequiredCastsForNextLevel;
     public bool IsOnCooldown => currentCooldown > 0f;
 
-    // Wyzszy poziom zmniejsza wylacznie koszt Skupienia (od 100% na poz. 1 do 20% na poz. 99)
     public float GetEffectiveFocusCost()
     {
         return focusCost * GetLevelEfficiencyMultiplier();
+    }
+    public float GetEffectiveCooldown()
+    {
+        return cooldownDuration * GetLevelEfficiencyMultiplier();
+    }
+    public float GetEffectiveCastTime()
+    {
+        return castTime * GetLevelEfficiencyMultiplier();
     }
 
     public void TriggerCooldown()

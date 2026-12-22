@@ -65,7 +65,7 @@ public class AcademyMagicZone : MonoBehaviour {
 
         if (!isMagicAllowed && CheckMagicAttemptInput())
         {
-            ShowWarning("Pole t³umi¹ce Akademii blokuje formowanie i rzucanie zaklêæ.");
+            ShowWarning("Kl¹twa Pieczêci Akademii blokuje formowanie i rzucanie zaklêæ.");
         }
 
         if (warningTimer > 0f)
@@ -78,14 +78,11 @@ public class AcademyMagicZone : MonoBehaviour {
     {
         if (overrideAllowMagicEverywhere) return true;
 
-        // Dopiero g³êboko pod ziemi¹ (Sale Treningowe i Egzaminy na Y = -500) magia dzia³a
         if (worldPos.y <= trainingZoneMaxY) return true;
 
-        // Na powierzchni oraz w sali Dormitorium (Y = -200) wewn¹trz murów -> zakaz magii
         float flatDist = new Vector2(worldPos.x, worldPos.z).magnitude;
         if (flatDist <= campusRadius) return false;
 
-        // Poza murami Akademii -> magia dozwolona
         return true;
     }
 
@@ -95,6 +92,11 @@ public class AcademyMagicZone : MonoBehaviour {
         if (combatSpells != null && combatSpells.enabled != enabledState) combatSpells.enabled = enabledState;
         if (movementSpells != null && movementSpells.enabled != enabledState) movementSpells.enabled = enabledState;
         if (runeCaster != null && runeCaster.enabled != enabledState) runeCaster.enabled = enabledState;
+
+        if (MageCurseSystem.Instance != null)
+        {
+            MageCurseSystem.Instance.SetAcademyMagicSeal(!enabledState);
+        }
     }
 
     private bool CheckMagicAttemptInput()
@@ -104,7 +106,8 @@ public class AcademyMagicZone : MonoBehaviour {
 
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Alpha2) ||
             Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Alpha4) ||
-            Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Q) ||
+            Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Alpha6) ||
+            Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.E) ||
             Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space))
         {
             return true;

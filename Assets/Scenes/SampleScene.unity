@@ -926,6 +926,8 @@ GameObject:
   - component: {fileID: 2038130207}
   - component: {fileID: 2038130208}
   - component: {fileID: 2038130209}
+  - component: {fileID: 2038130211}
+  - component: {fileID: 2038130210}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1257,6 +1259,37 @@ MonoBehaviour:
   staminaCostPerFullBook: 140
   hoursPerFullBook: 10
   minStaminaToRead: 5
+--- !u!114 &2038130210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 542d9a1a9cbc1a5479cf2685e1102f66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveEffectsHUD
+  topMarginY: 58
+  diamondSize: 28
+  spacing: 14
+--- !u!114 &2038130211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2119d069727431479ab9b129f170204, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MageCurseSystem
+  academyMagicSealActive: 0
+  librarySilenceCurseActive: 0
+  combatMagicSealTimer: 0
+  combatSilenceTimer: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
