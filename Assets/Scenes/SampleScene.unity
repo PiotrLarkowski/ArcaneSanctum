@@ -797,6 +797,7 @@ GameObject:
   - component: {fileID: 2031834221}
   - component: {fileID: 2031834223}
   - component: {fileID: 2031834224}
+  - component: {fileID: 2031834225}
   m_Layer: 0
   m_Name: Campus
   m_TagString: Untagged
@@ -855,6 +856,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54f1939a32df00346ba86f4197e862ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DormitoryBuilder
+  customDormitoryModel: {fileID: 919132149155446097, guid: 3d604ac1be7655d46bcbe7e391519a30, type: 3}
+  modelRotationOffset: {x: 0, y: 0, z: 0}
+  modelScale: 1
   buildingCenter: {x: -20, y: 0, z: -31}
   buildingYaw: 22
   pocketRoomCenter: {x: -20, y: -200, z: -31}
@@ -876,6 +880,24 @@ MonoBehaviour:
   trainingZoneMaxY: -400
   overrideAllowMagicEverywhere: 0
   isMagicAllowed: 0
+--- !u!114 &2031834225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2031834220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e45d0e914ff8924abf10a34b0a15138, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UniversityMainBuildingBuilder
+  mainHallCenter: {x: -3.5, y: 0, z: 4.5}
+  eastWingCenter: {x: 25, y: 0, z: 6}
+  centralTowerCenter: {x: 11, y: 0, z: 5.2}
+  lectureHall1Pos: {x: -30, y: -200, z: 50}
+  lectureHall2Pos: {x: 0, y: -200, z: 50}
+  lectureHall3Pos: {x: 30, y: -200, z: 50}
 --- !u!1 &2038130188
 GameObject:
   m_ObjectHideFlags: 0
@@ -902,6 +924,8 @@ GameObject:
   - component: {fileID: 2038130205}
   - component: {fileID: 2038130204}
   - component: {fileID: 2038130207}
+  - component: {fileID: 2038130208}
+  - component: {fileID: 2038130209}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1016,6 +1040,7 @@ MonoBehaviour:
   wetness: 0
   staminaDrainIdle: 0.15
   staminaDrainMoving: 0.45
+  spellCastStaminaCost: 0.05
   hungerDrainRate: 0.25
   thirstDrainRate: 0.4
   testRestoreKey: 104
@@ -1198,6 +1223,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpellLevelUpBanner
   displayDuration: 3.5
+--- !u!114 &2038130208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6e68f3427706f745b0eb46ab96a712a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldTimeSystem
+  currentHour: 8
+  currentDay: 1
+  gameMinutesPerRealSecond: 0.5
+  timeMultiplier: 1
+  showClockOnHUD: 1
+  clockRadius: 46
+  topRightMargin: {x: 20, y: 20}
+--- !u!114 &2038130209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038130188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b80a55975ef134e4facf28f9b412f6a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BookReadingUI
+  staminaCostPerFullBook: 140
+  hoursPerFullBook: 10
+  minStaminaToRead: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -15,9 +15,10 @@ public class MageStats : MonoBehaviour {
     [Range(0f, 100f)] public float warmth = 100f;
     [Range(0f, 100f)] public float wetness = 0f;
 
-    [Header("Tempo Zuzycia (na sekunde)")]
-    public float staminaDrainIdle = 0.15f;
+    [Header("Tempo Zuzycia (na sekunde oraz na czar)")]
+    public float staminaDrainIdle = 0.01f;
     public float staminaDrainMoving = 0.45f;
+    public float spellCastStaminaCost = 0.05f;
     public float hungerDrainRate = 0.25f;
     public float thirstDrainRate = 0.40f;
 
@@ -69,7 +70,7 @@ public class MageStats : MonoBehaviour {
         if (currentFocus >= amount)
         {
             currentFocus -= amount;
-            stamina = Mathf.Clamp(stamina - (amount * 0.08f), 0f, 100f);
+            stamina = Mathf.Clamp(stamina - spellCastStaminaCost, 0f, 100f);
             return true;
         }
         Debug.Log("Za malo Skupienia! Musisz odpoczac lub uzupelnic fiolki przetrwania.");
